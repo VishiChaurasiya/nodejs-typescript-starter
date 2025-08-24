@@ -1,5 +1,6 @@
-import { InfoController, HealthController } from '@controllers/index.js';
 import express, { Router } from 'express';
+
+import { InfoController, HealthController } from '@controllers/index.js';
 
 const router: Router = express.Router();
 

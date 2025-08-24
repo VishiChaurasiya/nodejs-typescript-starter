@@ -1,5 +1,6 @@
-import { Logger } from '@config/index.js';
 import { Request, Response, NextFunction } from 'express';
+
+import { Logger } from '@config/index.js';
 
 export const requestLogger = (
   req: Request,

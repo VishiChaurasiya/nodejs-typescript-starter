@@ -1,8 +1,10 @@
-import { Logger } from '@config/index.js';
-import { ErrorResponse } from '@utils/common/index.js';
-import { AppError } from '@utils/errors/index.js';
 import { Request, Response, NextFunction } from 'express';
 import { StatusCodes } from 'http-status-codes';
+
+import { Logger } from '@config/index.js';
+
+import { ErrorResponse } from '@utils/common/index.js';
+import { AppError } from '@utils/errors/index.js';
 
 // Error handler result type
 interface ErrorHandlerResult {

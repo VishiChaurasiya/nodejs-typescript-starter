@@ -2,6 +2,7 @@ import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import prettierConfig from 'eslint-config-prettier';
 import prettierPlugin from 'eslint-plugin-prettier';
+import importPlugin from 'eslint-plugin-import';
 
 export default tseslint.config(
   // Ignore patterns
@@ -53,7 +54,14 @@ export default tseslint.config(
   {
     files: ['**/*.ts'],
     plugins: {
-      prettier: prettierPlugin
+      prettier: prettierPlugin,
+      import: importPlugin
+    },
+    settings: {
+      'import/resolver': {
+        typescript: true,
+        node: true
+      }
     },
     rules: {
       // TypeScript ESLint rules
@@ -100,6 +108,43 @@ export default tseslint.config(
           array: false
         }
       ],
+      
+      // Import order rules
+      'import/order': [
+        'error',
+        {
+          groups: [
+            'builtin',
+            'external',
+            'internal',
+            'parent',
+            'sibling',
+            'index',
+            'object',
+            'type'
+          ],
+          pathGroups: [
+            {
+              pattern: '@/**',
+              group: 'internal',
+              position: 'after'
+            },
+            {
+              pattern: '@utils/**',
+              group: 'internal',
+              position: 'after'
+            }
+          ],
+          pathGroupsExcludedImportTypes: ['type'],
+          'newlines-between': 'always',
+          alphabetize: {
+            order: 'asc',
+            caseInsensitive: true
+          }
+        }
+      ],
+      'import/newline-after-import': 'error',
+      'import/no-duplicates': 'error',
       
       // Prettier
       'prettier/prettier': 'error'

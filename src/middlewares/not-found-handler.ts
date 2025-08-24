@@ -1,6 +1,7 @@
-import { ErrorResponse } from '@utils/common/index.js';
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
+
+import { ErrorResponse } from '@utils/common/index.js';
 
 export const notFoundHandler = (_req: Request, res: Response): Response => {
   return res.status(StatusCodes.NOT_FOUND).json(

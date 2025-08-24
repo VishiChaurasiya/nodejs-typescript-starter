@@ -1,3 +1,6 @@
+import express, { Application } from 'express';
+import morgan from 'morgan';
+
 import { ServerConfig, Logger } from '@config/index.js';
 import {
   requestLogger,
@@ -5,8 +8,6 @@ import {
   notFoundHandler,
 } from '@middlewares/index.js';
 import apiRoutes from '@routes/index.js';
-import express, { Application } from 'express';
-import morgan from 'morgan';
 
 const app: Application = express();
 
