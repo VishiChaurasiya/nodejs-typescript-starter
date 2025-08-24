@@ -1,10 +1,10 @@
-import { Request, Response, NextFunction } from "express";
-import { Logger } from "@config/index.js";
+import { Request, Response, NextFunction } from 'express';
+import { Logger } from '@config/index.js';
 
 export const requestLogger = (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ): void => {
   const startTime = Date.now();
 
@@ -12,10 +12,10 @@ export const requestLogger = (
     method: req.method,
     url: req.originalUrl,
     ip: req.ip,
-    userAgent: req.get("user-agent"),
+    userAgent: req.get('user-agent'),
   });
 
-  res.on("finish", () => {
+  res.on('finish', () => {
     const duration = Date.now() - startTime;
     Logger.info(`Request completed`, {
       method: req.method,

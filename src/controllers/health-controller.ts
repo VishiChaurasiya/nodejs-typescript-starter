@@ -1,22 +1,22 @@
-import { Request, Response } from "express";
-import { SuccessResponse } from "@utils/common/index.js";
-import { asyncHandler } from "@utils/index.js";
+import { Request, Response } from 'express';
+import { SuccessResponse } from '@utils/common/index.js';
+import { asyncHandler } from '@utils/index.js';
 
 interface HealthStatus {
-  status: "healthy" | "unhealthy";
+  status: 'healthy' | 'unhealthy';
   timestamp: string;
   uptime: number;
   environment: string;
-  database?: "connected" | "disconnected" | "error";
+  database?: 'connected' | 'disconnected' | 'error';
 }
 
 export const healthCheck = asyncHandler(
   async (req: Request, res: Response): Promise<Response> => {
     const healthStatus: HealthStatus = {
-      status: "healthy",
+      status: 'healthy',
       timestamp: new Date().toISOString(),
       uptime: process.uptime(),
-      environment: process.env.NODE_ENV || "development",
+      environment: process.env.NODE_ENV || 'development',
     };
 
     // If you have a database connection, you can check it here
@@ -29,12 +29,12 @@ export const healthCheck = asyncHandler(
     //   healthStatus.status = 'unhealthy';
     // }
 
-    const statusCode = healthStatus.status === "healthy" ? 200 : 503;
+    const statusCode = healthStatus.status === 'healthy' ? 200 : 503;
 
     return res
       .status(statusCode)
-      .json(new SuccessResponse(healthStatus, "Health check completed"));
-  },
+      .json(new SuccessResponse(healthStatus, 'Health check completed'));
+  }
 );
 
 export const readiness = asyncHandler(
@@ -47,15 +47,15 @@ export const readiness = asyncHandler(
     if (isReady) {
       return res
         .status(200)
-        .json(new SuccessResponse({ ready: true }, "Application is ready"));
+        .json(new SuccessResponse({ ready: true }, 'Application is ready'));
     } else {
       return res
         .status(503)
         .json(
-          new SuccessResponse({ ready: false }, "Application is not ready"),
+          new SuccessResponse({ ready: false }, 'Application is not ready')
         );
     }
-  },
+  }
 );
 
 export const liveness = asyncHandler(
@@ -63,6 +63,6 @@ export const liveness = asyncHandler(
     // Simple liveness check - if the app can respond, it's alive
     return res
       .status(200)
-      .json(new SuccessResponse({ alive: true }, "Application is alive"));
-  },
+      .json(new SuccessResponse({ alive: true }, 'Application is alive'));
+  }
 );

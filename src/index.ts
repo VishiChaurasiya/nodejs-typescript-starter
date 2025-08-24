@@ -1,21 +1,21 @@
-import express, { Application } from "express";
-import morgan from "morgan";
-import { ServerConfig, Logger } from "@config/index.js";
-import apiRoutes from "@routes/index.js";
+import express, { Application } from 'express';
+import morgan from 'morgan';
+import { ServerConfig, Logger } from '@config/index.js';
+import apiRoutes from '@routes/index.js';
 import {
   requestLogger,
   errorHandler,
   notFoundHandler,
-} from "@middlewares/index.js";
+} from '@middlewares/index.js';
 
 const app: Application = express();
 
-app.use(morgan("combined"));
+app.use(morgan('combined'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(requestLogger);
 
-app.use("/api", apiRoutes);
+app.use('/api', apiRoutes);
 
 // Handle 404 errors
 app.use(notFoundHandler);

@@ -1,5 +1,5 @@
-import { Logger } from "@config/index.js";
-import { BaseRepository } from "@repositories/index.js";
+import { Logger } from '@config/index.js';
+import { BaseRepository } from '@repositories/index.js';
 
 export class BaseService<T> {
   protected repository: BaseRepository<T>;

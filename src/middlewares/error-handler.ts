@@ -1,8 +1,8 @@
-import { Request, Response, NextFunction } from "express";
-import { ErrorResponse } from "@utils/common/index.js";
-import { AppError } from "@utils/errors/index.js";
-import { Logger } from "@config/index.js";
-import { StatusCodes } from "http-status-codes";
+import { Request, Response, NextFunction } from 'express';
+import { ErrorResponse } from '@utils/common/index.js';
+import { AppError } from '@utils/errors/index.js';
+import { Logger } from '@config/index.js';
+import { StatusCodes } from 'http-status-codes';
 
 // Error handler result type
 interface ErrorHandlerResult {
@@ -17,9 +17,9 @@ const errorHandlers = {
     const errorData: any = { message: err.message };
 
     // Add additional error properties if they exist
-    if ("errors" in err) errorData.errors = (err as any).errors;
-    if ("propertyName" in err) errorData.property = (err as any).propertyName;
-    if ("resource" in err) errorData.resource = (err as any).resource;
+    if ('errors' in err) errorData.errors = (err as any).errors;
+    if ('propertyName' in err) errorData.property = (err as any).propertyName;
+    if ('resource' in err) errorData.resource = (err as any).resource;
 
     return {
       statusCode: err.statusCode,
@@ -33,7 +33,7 @@ const errorHandlers = {
 
     return {
       statusCode: StatusCodes.BAD_REQUEST,
-      response: new ErrorResponse({ errors }, "Validation failed"),
+      response: new ErrorResponse({ errors }, 'Validation failed'),
     };
   },
 
@@ -42,21 +42,21 @@ const errorHandlers = {
     return {
       statusCode: StatusCodes.BAD_REQUEST,
       response: new ErrorResponse(
-        { message: "Invalid request syntax", details: err.message },
-        "Bad request",
+        { message: 'Invalid request syntax', details: err.message },
+        'Bad request'
       ),
     };
   },
 
   // Handle type errors
   handleTypeError(err: TypeError): ErrorHandlerResult {
-    Logger.error("Type error:", err);
+    Logger.error('Type error:', err);
 
     return {
       statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
       response: new ErrorResponse(
-        { message: "An internal error occurred" },
-        "Type error",
+        { message: 'An internal error occurred' },
+        'Type error'
       ),
     };
   },
@@ -64,7 +64,7 @@ const errorHandlers = {
   // Handle default/unknown errors
   handleDefaultError(err: Error): ErrorHandlerResult {
     // Log unknown errors for debugging
-    Logger.error("Unhandled error:", {
+    Logger.error('Unhandled error:', {
       name: err.name,
       message: err.message,
       stack: err.stack,
@@ -73,8 +73,8 @@ const errorHandlers = {
     return {
       statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
       response: new ErrorResponse(
-        { message: "Something went wrong" },
-        "Internal server error",
+        { message: 'Something went wrong' },
+        'Internal server error'
       ),
     };
   },
@@ -85,7 +85,7 @@ export const errorHandler = (
   err: Error | AppError,
   _req: Request,
   res: Response,
-  _next: NextFunction,
+  _next: NextFunction
 ): Response => {
   let result: ErrorHandlerResult;
 
@@ -96,7 +96,7 @@ export const errorHandler = (
     result = errorHandlers.handleSyntaxError(err);
   } else if (err instanceof TypeError) {
     result = errorHandlers.handleTypeError(err);
-  } else if (err.name === "ValidationError") {
+  } else if (err.name === 'ValidationError') {
     result = errorHandlers.handleValidationError(err);
   } else {
     result = errorHandlers.handleDefaultError(err);
