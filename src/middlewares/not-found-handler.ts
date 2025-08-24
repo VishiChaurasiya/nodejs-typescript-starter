@@ -1,5 +1,5 @@
-import { Request, Response } from 'express';
 import { ErrorResponse } from '@utils/common/index.js';
+import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
 export const notFoundHandler = (_req: Request, res: Response): Response => {

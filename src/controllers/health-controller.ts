@@ -1,6 +1,6 @@
-import { Request, Response } from 'express';
 import { SuccessResponse } from '@utils/common/index.js';
 import { asyncHandler } from '@utils/index.js';
+import { Request, Response } from 'express';
 
 interface HealthStatus {
   status: 'healthy' | 'unhealthy';

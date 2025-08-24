@@ -1,7 +1,7 @@
-import { Request, Response, NextFunction } from 'express';
+import { Logger } from '@config/index.js';
 import { ErrorResponse } from '@utils/common/index.js';
 import { AppError } from '@utils/errors/index.js';
-import { Logger } from '@config/index.js';
+import { Request, Response, NextFunction } from 'express';
 import { StatusCodes } from 'http-status-codes';
 
 // Error handler result type

@@ -1,5 +1,5 @@
-import { Request, Response } from 'express';
 import { SuccessResponse } from '@utils/common/index.js';
+import { Request, Response } from 'express';
 
 export const info = (req: Request, res: Response): Response => {
   return res.status(200).json(

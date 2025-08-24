@@ -1,5 +1,5 @@
-import { StatusCodes } from 'http-status-codes';
 import { AppError } from '@utils/errors/app-error.js';
+import { StatusCodes } from 'http-status-codes';
 
 interface ValidationErrorItem {
   field: string;

@@ -1,5 +1,5 @@
-import express, { Router } from 'express';
 import v1Routes from '@routes/v1/index.js';
+import express, { Router } from 'express';
 
 const router: Router = express.Router();
 
