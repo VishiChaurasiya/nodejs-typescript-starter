@@ -6,7 +6,7 @@ export class AppError extends Error {
     super(message);
     this.statusCode = statusCode;
     this.explanation = message;
-    
+
     // Maintains proper stack trace for where our error was thrown
     Error.captureStackTrace(this, this.constructor);
   }

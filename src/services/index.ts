@@ -1,1 +1,1 @@
-export { BaseService } from '@services/base-service.js';
+export { BaseService } from "@services/base-service.js";
