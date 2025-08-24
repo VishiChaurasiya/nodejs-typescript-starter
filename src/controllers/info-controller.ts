@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+
 import { SuccessResponse } from '@utils/common/index.js';
 
 export const info = (req: Request, res: Response): Response => {
