@@ -4,7 +4,7 @@ A modern, ORM-agnostic Node.js starter project with TypeScript and Express follo
 
 ## Project Structure
 
-This project follows the structure defined in `FOLDER_STRUCTURE.md` with clear separation of concerns:
+This project follows the structure defined in `ARCHITECTURE.md` with clear separation of concerns:
 
 - **Controllers**: Handle HTTP requests and responses
 - **Services**: Contain business logic
