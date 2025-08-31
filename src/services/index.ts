@@ -1,1 +1,1 @@
-export { BaseService } from '@services/base-service.js';
+// Service exports will be added here when services are implemented

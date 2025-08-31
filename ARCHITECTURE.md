@@ -1,6 +1,6 @@
 # Project Architecture
 
-This document describes the architecture and folder structure of this TypeScript Node.js starter project with Express.js and ORM-agnostic design.
+This document describes the architecture and folder structure of this TypeScript Node.js starter project with Express.js and Sequelize ORM.
 
 ```
 nodejs-starter/
@@ -12,7 +12,7 @@ nodejs-starter/
 │   └── settings.json           # Workspace settings
 ├── src/                        # Source code directory
 │   ├── config/                 # Configuration files
-│   │   ├── database-config.ts  # Database configuration (ORM-agnostic)
+│   │   ├── database-config.ts  # Database configuration for Sequelize
 │   │   ├── index.ts            # Config exports
 │   │   ├── logger-config.ts    # Winston logger configuration
 │   │   └── server-config.ts    # Express server configuration
@@ -27,7 +27,7 @@ nodejs-starter/
 │   │   └── request-logger.ts      # Request logging middleware
 │   ├── migrations/             # Database migrations (empty)
 │   ├── models/                 # Data models
-│   │   └── index.ts               # Model interfaces (ORM-agnostic)
+│   │   └── index.ts               # Sequelize model exports
 │   ├── repositories/           # Data access layer
 │   │   ├── base-repository.ts     # Abstract base repository with CRUD
 │   │   └── index.ts               # Repository exports
@@ -86,7 +86,7 @@ nodejs-starter/
 
 ### `/src/config/`
 Configuration modules for different aspects of the application:
-- Database configuration (ORM-agnostic)
+- Database configuration for Sequelize
 - Winston logger setup
 - Express server settings and environment variables
 
@@ -102,7 +102,7 @@ Express middleware for cross-cutting concerns:
 - 404 not found handler
 
 ### `/src/models/`
-Data model interfaces and types (ORM-agnostic). Currently contains only the index file for future model definitions.
+Sequelize model definitions. Currently contains only the index file for future model definitions.
 
 ### `/src/repositories/`
 Data access layer with abstract base repository:
@@ -152,7 +152,7 @@ The project follows clean architecture principles with clear separation between:
 
 ## Technical Stack
 - Clean architecture with clear separation of concerns
-- ORM-agnostic design - integrate any database solution
+- Sequelize ORM for SQL database operations
 - TypeScript with strict mode and ES modules
 - Path aliases configured for cleaner imports (@config, @controllers, etc.)
 - Comprehensive error handling with custom error classes

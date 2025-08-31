@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Node.js TypeScript starter project with Express.js following clean architecture principles. It provides a flexible foundation with an ORM-agnostic repository pattern, allowing integration with any database solution.
+This is a Node.js TypeScript starter project with Express.js following clean architecture principles. It's designed to work with Sequelize ORM for database operations.
 
 ## Essential Commands
 
@@ -41,15 +41,12 @@ npm test             # Currently not implemented - exits with error
    - Return standardized `SuccessResponse` or throw `AppError`
 
 2. **Services** (`src/services/`): Business logic layer
-   - Inherit from `BaseService<T>` 
    - Implement business rules and orchestrate operations
    - Call repositories for data access
 
 3. **Repositories** (`src/repositories/`): Data access layer
-   - Inherit from abstract `BaseRepository<T>`
-   - ORM-agnostic design - implement abstract methods for your chosen database
-   - Advanced filtering with operators: `_like`, `_gte`, `_lte`, `_in`, `_ne`
-   - Built-in pagination support
+   - Will contain Sequelize model repositories
+   - Handle database operations using Sequelize
 
 4. **Models** (`src/models/`): Data structures and interfaces
    - TypeScript interfaces for entities
@@ -64,7 +61,7 @@ HTTP Response ← ErrorHandler ← SuccessResponse/AppError ← Data
 
 ### Key Design Patterns
 
-1. **Repository Pattern**: Abstract data access behind interfaces
+1. **Repository Pattern**: Data access layer using Sequelize
 2. **Dependency Injection Ready**: Services receive repositories via constructor
 3. **Error Propagation**: Throw `AppError` instances, caught by global handler
 4. **Response Standardization**: All responses use `SuccessResponse` or `ErrorResponse`
@@ -106,20 +103,12 @@ The project uses TypeScript path aliases (configured in `tsconfig.json`):
 
 ## Database Integration
 
-To integrate a database:
+The project is designed to work with Sequelize ORM:
 
-1. Choose your ORM/driver (Prisma, TypeORM, Mongoose, etc.)
-2. Implement the abstract methods in `BaseRepository<T>`:
-   ```typescript
-   abstract create(data: Partial<T>): Promise<T>
-   abstract findById(id: string | number): Promise<T | null>
-   abstract findOne(filter: FilterQuery<T>): Promise<T | null>
-   abstract findAll(filter?: FilterQuery<T>, options?: QueryOptions): Promise<{ data: T[], total: number }>
-   abstract update(id: string | number, data: Partial<T>): Promise<T | null>
-   abstract delete(id: string | number): Promise<boolean>
-   ```
-3. Create entity-specific repositories extending your implementation
-4. Use the existing filter operators for advanced queries
+1. Define your Sequelize models in `src/models/`
+2. Create repositories in `src/repositories/` that use Sequelize models
+3. Implement services in `src/services/` that use the repositories
+4. Use Sequelize's query capabilities for database operations
 
 ## API Endpoints
 

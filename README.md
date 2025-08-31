@@ -1,6 +1,6 @@
 # Node.js TypeScript Starter Project
 
-A modern, ORM-agnostic Node.js starter project with TypeScript and Express following a clean architecture pattern.
+A modern Node.js starter project with TypeScript, Express, and Sequelize ORM following a clean architecture pattern.
 
 ## Project Structure
 
@@ -8,7 +8,7 @@ This project follows the structure defined in `ARCHITECTURE.md` with clear separ
 
 - **Controllers**: Handle HTTP requests and responses
 - **Services**: Contain business logic
-- **Repositories**: Handle data access (ORM-agnostic)
+- **Repositories**: Handle data access using Sequelize
 - **Models**: Define data interfaces and types
 - **Routes**: Define API endpoints
 - **Middlewares**: Request validation and processing
@@ -20,7 +20,7 @@ This project follows the structure defined in `ARCHITECTURE.md` with clear separ
 ### Core Features
 - TypeScript with ES modules
 - Express.js web framework
-- ORM-agnostic architecture (use any database/ORM)
+- Sequelize ORM for database operations
 - Clean architecture with separation of concerns
 - RESTful API design
 - Path aliases for cleaner imports
@@ -32,9 +32,8 @@ This project follows the structure defined in `ARCHITECTURE.md` with clear separ
 - TypeScript type safety
 
 ### Repository Pattern
-- Abstract base repository for data access
-- ORM-agnostic design
-- Support for any database (SQL, NoSQL, etc.)
+- Repository pattern for data access using Sequelize
+- Support for SQL databases through Sequelize
 - Pagination support
 - Advanced query filtering
 - Full TypeScript typing
@@ -58,10 +57,10 @@ This project follows the structure defined in `ARCHITECTURE.md` with clear separ
 - Readiness probe
 - Liveness probe
 
-### Base Classes
-- BaseService for common service operations
-- BaseRepository for database operations
-- Generic TypeScript types for extensibility
+### Service Layer
+- Services for business logic
+- Clear separation from data access layer
+- TypeScript types for extensibility
 
 ## Installation
 
@@ -117,53 +116,47 @@ npm run typecheck
 
 ## Database Integration
 
-This project is ORM-agnostic, allowing you to use any database solution:
+This project is designed to work with Sequelize ORM for SQL databases:
 
-### Popular Options:
-- **SQL**: PostgreSQL, MySQL, SQLite
-- **NoSQL**: MongoDB, Redis, DynamoDB
-- **ORMs**: Prisma, TypeORM, MikroORM, Mongoose
-- **Query Builders**: Knex.js
-- **Raw Drivers**: node-postgres, mysql2
+### Supported Databases:
+- PostgreSQL
+- MySQL
+- MariaDB
+- SQLite
+- Microsoft SQL Server
 
-### Implementation Steps:
-1. Install your preferred database driver/ORM
-2. Implement the abstract methods in `BaseRepository`
-3. Create model-specific repositories extending your implementation
-4. Use the repository pattern in your services
+### Setup Steps:
+1. Install Sequelize and your database driver
+2. Configure database connection in `.env`
+3. Define Sequelize models in `src/models/`
+4. Create repositories using Sequelize models
+5. Use repositories in your services
 
 ### Example Implementation:
 ```typescript
-// Example with any ORM
-export class UserRepository extends BaseRepository<User> {
-  constructor() {
-    super('User');
-  }
-
+// Example Sequelize repository
+export class UserRepository {
   async create(data: Partial<User>): Promise<User> {
-    // Your database-specific implementation
+    return await UserModel.create(data);
   }
 
   async findById(id: string | number): Promise<User | null> {
-    // Your database-specific implementation
+    return await UserModel.findByPk(id);
   }
   
-  // ... implement other abstract methods
+  // ... other methods using Sequelize
 }
 ```
 
 ## Query Filtering
 
-The repository pattern supports advanced filtering:
-- `field_like`: Partial match
-- `field_gte`: Greater than or equal
-- `field_lte`: Less than or equal
-- `field_gt`: Greater than
-- `field_lt`: Less than
-- `field_ne`: Not equal
-- `field_in`: In array
+Query filtering will be implemented using Sequelize operators:
+- LIKE for partial matches
+- Comparison operators (>=, <=, >, <, !=)
+- IN for array values
+- And more Sequelize operators
 
-Example: `GET /api/v1/resources?name_like=john&age_gte=18`
+Example: `GET /api/v1/resources?name=john&age=18`
 
 ## TypeScript Configuration
 

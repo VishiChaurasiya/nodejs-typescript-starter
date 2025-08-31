@@ -1,5 +1,4 @@
-// Database configuration
-// This is ORM-agnostic - you can use any database driver or ORM
+// Database configuration for Sequelize
 
 interface DatabaseConfig {
   host: string;
@@ -7,7 +6,7 @@ interface DatabaseConfig {
   database: string;
   username: string;
   password: string | null;
-  // Add any other database-specific options
+  // Sequelize-specific options
   options?: Record<string, any>;
 }
 
@@ -25,7 +24,7 @@ const config: ConfigEnvironments = {
     username: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || null,
     options: {
-      // Add any database-specific options here
+      // Add any Sequelize-specific options here
     },
   },
   test: {
