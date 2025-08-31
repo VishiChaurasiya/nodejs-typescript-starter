@@ -12,16 +12,31 @@ interface ErrorHandlerResult {
   response: ErrorResponse;
 }
 
+// Extended error types for better type safety
+interface ExtendedAppError extends AppError {
+  errors?: unknown[];
+  propertyName?: string;
+  resource?: string;
+}
+
+// Error data interface
+interface ErrorData {
+  message: string;
+  errors?: unknown[];
+  property?: string;
+  resource?: string;
+}
+
 // Individual error handlers
 const errorHandlers = {
   // Handle custom application errors
-  handleAppError(err: AppError): ErrorHandlerResult {
-    const errorData: any = { message: err.message };
+  handleAppError(err: ExtendedAppError): ErrorHandlerResult {
+    const errorData: ErrorData = { message: err.message };
 
     // Add additional error properties if they exist
-    if ('errors' in err) errorData.errors = (err as any).errors;
-    if ('propertyName' in err) errorData.property = (err as any).propertyName;
-    if ('resource' in err) errorData.resource = (err as any).resource;
+    if (err.errors) errorData.errors = err.errors;
+    if (err.propertyName) errorData.property = err.propertyName;
+    if (err.resource) errorData.resource = err.resource;
 
     return {
       statusCode: err.statusCode,
@@ -30,7 +45,9 @@ const errorHandlers = {
   },
 
   // Handle validation errors (generic, not ORM-specific)
-  handleValidationError(err: any): ErrorHandlerResult {
+  handleValidationError(
+    err: Error & { errors?: unknown[] }
+  ): ErrorHandlerResult {
     const errors = err.errors || [];
 
     return {
@@ -84,7 +101,7 @@ const errorHandlers = {
 
 // Main error handler middleware
 export const errorHandler = (
-  err: Error | AppError,
+  err: Error | AppError | ExtendedAppError,
   _req: Request,
   res: Response,
   _next: NextFunction
@@ -93,13 +110,15 @@ export const errorHandler = (
 
   // Determine error type and handle accordingly
   if (err instanceof AppError) {
-    result = errorHandlers.handleAppError(err);
+    result = errorHandlers.handleAppError(err as ExtendedAppError);
   } else if (err instanceof SyntaxError) {
     result = errorHandlers.handleSyntaxError(err);
   } else if (err instanceof TypeError) {
     result = errorHandlers.handleTypeError(err);
   } else if (err.name === 'ValidationError') {
-    result = errorHandlers.handleValidationError(err);
+    result = errorHandlers.handleValidationError(
+      err as Error & { errors?: unknown[] }
+    );
   } else {
     result = errorHandlers.handleDefaultError(err);
   }
