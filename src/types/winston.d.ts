@@ -4,6 +4,7 @@ declare module 'winston' {
     error(message: string, meta?: any): void;
     warn(message: string, meta?: any): void;
     debug(message: string, meta?: any): void;
+    add(transport: any): Logger;
   }
 
   export interface LoggerOptions {

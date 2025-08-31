@@ -1,33 +1,23 @@
-// This file serves as a central point for model definitions
-// You can implement your models using any ORM or database driver
-// Examples: TypeORM, Prisma, Mongoose, raw SQL drivers, etc.
+import { Logger } from '@config/index.js';
+import sequelize, { testConnection } from '@config/sequelize-config.js';
+import User from '@models/user-model.js';
 
-export interface BaseModel {
-  id?: number | string;
-  createdAt?: Date;
-  updatedAt?: Date;
-}
+// Initialize database connection
+export const initializeDatabase = async (): Promise<void> => {
+  try {
+    // Test connection
+    await testConnection();
 
-// Example interface for a User model
-export interface UserModel extends BaseModel {
-  firstName: string;
-  lastName: string;
-  email: string;
-  password?: string;
-  role?: string;
-  status?: string;
-}
-
-// You can add more model interfaces here as needed
-// export interface ProductModel extends BaseModel { ... }
-// export interface OrderModel extends BaseModel { ... }
-
-// Export a database connection placeholder
-// Replace this with your actual database connection
-export const db = {
-  // Your database connection and models will go here
-  // Example:
-  // users: userRepository,
-  // products: productRepository,
-  // initialize: async () => { ... }
+    // Sync models with database
+    if (process.env.DB_SYNC === 'true') {
+      await sequelize.sync({ alter: true });
+      Logger.info('Database synchronized');
+    }
+  } catch (error) {
+    Logger.error('Failed to initialize database:', error);
+    throw error;
+  }
 };
+
+// Export models and sequelize instance
+export { sequelize, User };

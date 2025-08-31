@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Node.js TypeScript starter project with Express.js following clean architecture principles. It's designed to work with Sequelize ORM for database operations.
+This is a Node.js TypeScript starter project with Express.js and Sequelize ORM following clean architecture principles. It includes a complete User management feature as a reference implementation.
 
 ## Essential Commands
 
@@ -18,7 +18,7 @@ npm run clean        # Remove dist directory
 
 ### Code Quality
 ```bash
-npm run lint         # Run ESLint
+npm run lint         # Run ESLint to check code issues
 npm run lint:fix     # Auto-fix ESLint issues
 npm run format       # Format code with Prettier
 npm run format:check # Check if code is formatted
@@ -36,130 +36,146 @@ npm test             # Currently not implemented - exits with error
 ### Clean Architecture Layers
 
 1. **Controllers** (`src/controllers/`): Handle HTTP requests/responses
-   - Receive requests, validate input, call services, format responses
-   - Use `asyncHandler` wrapper for error handling
-   - Return standardized `SuccessResponse` or throw `AppError`
+   - Use typed request interfaces for request body/params/query validation
+   - Use `asyncHandler<T>` with specific request types for type safety
+   - Return standardized `SuccessResponse` or throw custom errors
 
 2. **Services** (`src/services/`): Business logic layer
-   - Implement business rules and orchestrate operations
-   - Call repositories for data access
+   - Handle data validation and business rules
+   - Use bcryptjs for password hashing
+   - Return DTOs without sensitive data (e.g., passwords)
 
-3. **Repositories** (`src/repositories/`): Data access layer
-   - Will contain Sequelize model repositories
-   - Handle database operations using Sequelize
+3. **Repositories** (`src/repositories/`): Data access layer using Sequelize
+   - Direct Sequelize model usage (no abstract base repository)
+   - Advanced querying with Sequelize operators (Op)
+   - Built-in pagination with total count
 
-4. **Models** (`src/models/`): Data structures and interfaces
-   - TypeScript interfaces for entities
-   - Shared types and DTOs
+4. **Models** (`src/models/`): Sequelize model definitions
+   - TypeScript interfaces for attributes
+   - Virtual fields support
+   - Configured with timestamps and snake_case
 
 ### Request Flow
 ```
-HTTP Request → Express Router → Controller → Service → Repository → Database
+HTTP Request → Express Router → Controller → Service → Repository → Sequelize → Database
                                     ↓            ↓           ↓
 HTTP Response ← ErrorHandler ← SuccessResponse/AppError ← Data
 ```
 
-### Key Design Patterns
+## Database Setup
 
-1. **Repository Pattern**: Data access layer using Sequelize
-2. **Dependency Injection Ready**: Services receive repositories via constructor
-3. **Error Propagation**: Throw `AppError` instances, caught by global handler
-4. **Response Standardization**: All responses use `SuccessResponse` or `ErrorResponse`
+### Environment Variables
+Add these to your `.env` file:
+```env
+PORT=3000
+NODE_ENV=development
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=nodejs_starter
+DB_USER=root
+DB_PASSWORD=your_password
+DB_SYNC=false  # Set to true for auto-sync in development
+```
 
-## Important Configurations
+### Sequelize Configuration
+- MySQL database with connection pooling
+- Automatic snake_case conversion for table/column names
+- Winston logger integration for query logging
+- Database sync controlled by `DB_SYNC` environment variable
 
-### Path Aliases
-The project uses TypeScript path aliases (configured in `tsconfig.json`):
-- `@config/*` → `src/config/*`
-- `@controllers/*` → `src/controllers/*`
-- `@middlewares/*` → `src/middlewares/*`
-- `@models/*` → `src/models/*`
-- `@repositories/*` → `src/repositories/*`
-- `@routes/*` → `src/routes/*`
-- `@services/*` → `src/services/*`
-- `@utils/*` → `src/utils/*`
+## Error Handling
 
-### Environment Setup
-1. Copy `.env.example` to `.env`
-2. Required variables:
-   - `PORT`: Server port (default: 3000)
-   - `NODE_ENV`: development/production
-   - `DB_SYNC`: Database sync flag
+### Error Types
+```typescript
+throw new ValidationError([{ field: 'email', message: 'Email required' }])
+throw new BadRequestError('Invalid request')
+throw new NotFoundError('User not found')
+throw new InternalServerError('Database error')
+```
 
-### Logging
-- Winston logger writes to `logs/` directory
-- `logs/error.log`: Error-level logs only
-- `logs/combined.log`: All logs
-- Console output in development mode
-
-### ESLint and Prettier
-- ESLint configured with TypeScript strict rules
-- Import ordering enforced
-- Prettier integration for consistent formatting
-- VS Code shortcuts configured:
-  - `Ctrl+S`: Save without formatting
-  - `Ctrl+Shift+S`: Format with Prettier + save
-  - `Alt+Shift+F`: Prettier + ESLint fix + save
-
-## Database Integration
-
-The project is designed to work with Sequelize ORM:
-
-1. Define your Sequelize models in `src/models/`
-2. Create repositories in `src/repositories/` that use Sequelize models
-3. Implement services in `src/services/` that use the repositories
-4. Use Sequelize's query capabilities for database operations
+### ValidationError Structure
+ValidationError expects an array of field-specific errors:
+```typescript
+interface ValidationErrorItem {
+  field: string;
+  message: string;
+}
+```
 
 ## API Endpoints
 
 Base URL: `/api/v1`
 
-- `GET /info`: API information
-- `GET /health`: Comprehensive health check
-- `GET /health/ready`: Readiness probe
-- `GET /health/live`: Liveness probe
+### Health & Info
+- `GET /info` - API information
+- `GET /health` - Comprehensive health check
+- `GET /health/ready` - Readiness probe
+- `GET /health/live` - Liveness probe
 
-## Error Handling
+### Users (Reference Implementation)
+- `POST /users` - Create user
+- `GET /users?page=1&limit=10&search=john&isActive=true` - List users
+- `GET /users/:id` - Get user by ID
+- `PUT /users/:id` - Update user
+- `DELETE /users/:id` - Delete user
+- `PUT /users/:id/password` - Change password
 
-All errors should extend `AppError`:
-```typescript
-throw new BadRequestError('Invalid input')
-throw new NotFoundError('Resource not found') 
-throw new InternalServerError('Database connection failed')
-```
+## Implementation Patterns
 
-The global error handler will format and return appropriate HTTP responses.
+### Creating New Features
 
-## Testing Approach
+1. **Model** (`src/models/[entity]-model.ts`):
+   ```typescript
+   export interface EntityAttributes {
+     id: number;
+     // other fields
+   }
+   export class Entity extends Model<EntityAttributes> implements EntityAttributes {
+     // implementation
+   }
+   ```
 
-**Note**: No testing framework is currently configured. When adding tests:
-1. Install test framework (Jest, Vitest, or Mocha)
-2. Create `src/__tests__/` or `tests/` directory
-3. Add test scripts to package.json
-4. Consider testing priorities:
-   - Repository implementations
-   - Service business logic
-   - API endpoint integration tests
+2. **Repository** (`src/repositories/[entity]-repository.ts`):
+   ```typescript
+   export class EntityRepository {
+     async create(data: EntityCreationAttributes): Promise<Entity>
+     async findById(id: number): Promise<Entity | null>
+     async findAll(options: FindOptions): Promise<PaginatedResult>
+     async update(id: number, data: Partial<EntityAttributes>): Promise<Entity | null>
+     async delete(id: number): Promise<boolean>
+   }
+   ```
 
-## Development Tips
+3. **Service** (`src/services/[entity]-service.ts`):
+   - Business logic and validation
+   - Use repository for data access
+   - Return DTOs without sensitive data
 
-1. **Adding New Features**:
-   - Create route in `src/routes/v1/`
-   - Add controller method using `asyncHandler`
-   - Implement service with business logic
-   - Create repository if data access needed
+4. **Controller** (`src/controllers/[entity]-controller.ts`):
+   - Define typed request interfaces
+   - Use `asyncHandler<RequestType>` for type safety
+   - Return `SuccessResponse` with appropriate status codes
 
-2. **Database Migrations**:
-   - `migrations/` directory is ready for migration files
-   - `seeders/` directory for seed data
-   - Configure based on chosen ORM
+5. **Routes** (`src/routes/v1/[entity]-routes.ts`):
+   - RESTful route definitions
+   - Add to `src/routes/v1/index.ts`
 
-3. **Type Safety**:
-   - Leverage TypeScript's strict mode
-   - Define interfaces for all data structures
-   - Use generics in base classes
+### Naming Conventions
+- **Files**: kebab-case (user-model.ts, user-service.ts)
+- **Database**: snake_case (auto-converted by Sequelize)
+- **Classes**: PascalCase (UserService, UserRepository)
+- **Interfaces**: PascalCase with descriptive suffixes (UserAttributes, CreateUserRequest)
+- **Routes**: Plural resources (/users, not /user)
 
-4. **Performance**:
-   - Repository pattern allows easy caching implementation
-   - Pagination is built into `findAll` queries
-   - Logger doesn't block main thread
+### TypeScript Patterns
+- Use path aliases (@models, @services, etc.)
+- Define request interfaces for controllers
+- Use generic types in asyncHandler for request type safety
+- Avoid `any` types - use `unknown` or specific types
+
+### Common Gotchas
+- ValidationError requires array of objects, not string
+- Always hash passwords before storing (bcryptjs)
+- Return users without password field
+- Use typed asyncHandler: `asyncHandler<YourRequestType>`
+- Database sync only in development (DB_SYNC=true)
