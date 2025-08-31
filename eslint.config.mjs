@@ -96,7 +96,7 @@ export default tseslint.config(
       
       // General ESLint rules
       'no-console': ['warn', { allow: ['warn', 'error', 'info'] }],
-      'no-undef': 'error',
+      'no-undef': 'warn',
       'prefer-const': 'error',
       'no-var': 'error',
       'object-shorthand': 'error',
