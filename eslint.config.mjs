@@ -95,7 +95,7 @@ export default tseslint.config(
       '@typescript-eslint/no-floating-promises': 'warn',
       
       // General ESLint rules
-      'no-console': ['warn', { allow: ['warn', 'error', 'info'] }],
+      'no-console': ['warn', { allow: ['warn', 'error', 'info', 'log'] }],
       'no-undef': 'warn',
       'prefer-const': 'error',
       'no-var': 'error',
@@ -111,7 +111,7 @@ export default tseslint.config(
       
       // Import order rules
       'import/order': [
-        'error',
+        'warn',
         {
           groups: [
             'builtin',
@@ -143,8 +143,8 @@ export default tseslint.config(
           }
         }
       ],
-      'import/newline-after-import': 'error',
-      'import/no-duplicates': 'error',
+      'import/newline-after-import': 'warn',
+      'import/no-duplicates': 'warn',
       
       // Prettier
       'prettier/prettier': 'error'

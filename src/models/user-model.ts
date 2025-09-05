@@ -1,48 +1,44 @@
-import { DataTypes, Model, Optional } from 'sequelize';
+import {
+  Model,
+  DataTypes,
+  InferAttributes,
+  InferCreationAttributes,
+  CreationOptional,
+  NonAttribute,
+} from 'sequelize';
 
-import sequelize from '@config/sequelize-config.js';
+import { sequelize } from '@config/database-config.js';
 
-// User attributes interface
-export interface UserAttributes {
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  password: string;
-  isActive: boolean;
-  createdAt?: Date;
-  updatedAt?: Date;
-}
+// Export types for use in other files
+export type UserAttributes = InferAttributes<User>;
+export type UserCreationAttributes = InferCreationAttributes<User>;
 
-// Optional attributes for creation
-export type UserCreationAttributes = Optional<
-  UserAttributes,
-  'id' | 'isActive' | 'createdAt' | 'updatedAt'
->;
+export class User extends Model<
+  InferAttributes<User>,
+  InferCreationAttributes<User>
+> {
+  declare id: CreationOptional<number>;
+  declare firstName: string;
+  declare lastName: string;
+  declare email: string;
+  declare password: string;
+  declare isActive: CreationOptional<boolean>;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
 
-// User model class
-export class User
-  extends Model<UserAttributes, UserCreationAttributes>
-  implements UserAttributes
-{
-  public id!: number;
-  public firstName!: string;
-  public lastName!: string;
-  public email!: string;
-  public password!: string;
-  public isActive!: boolean;
-
-  // timestamps
-  public readonly createdAt!: Date;
-  public readonly updatedAt!: Date;
-
-  // Virtual fields
-  public get fullName(): string {
+  // Virtual field
+  get fullName(): NonAttribute<string> {
     return `${this.firstName} ${this.lastName}`;
+  }
+
+  // Hide password in JSON
+  toJSON() {
+    const values = { ...this.get() };
+    delete (values as any).password;
+    return values;
   }
 }
 
-// Initialize the User model
 User.init(
   {
     id: {
@@ -51,17 +47,17 @@ User.init(
       primaryKey: true,
     },
     firstName: {
-      type: DataTypes.STRING(100),
+      type: DataTypes.STRING(50),
       allowNull: false,
       field: 'first_name',
     },
     lastName: {
-      type: DataTypes.STRING(100),
+      type: DataTypes.STRING(50),
       allowNull: false,
       field: 'last_name',
     },
     email: {
-      type: DataTypes.STRING(255),
+      type: DataTypes.STRING(100),
       allowNull: false,
       unique: true,
       validate: {
@@ -77,14 +73,19 @@ User.init(
       defaultValue: true,
       field: 'is_active',
     },
+    createdAt: {
+      type: DataTypes.DATE,
+      field: 'created_at',
+    },
+    updatedAt: {
+      type: DataTypes.DATE,
+      field: 'updated_at',
+    },
   },
   {
     sequelize,
     modelName: 'User',
     tableName: 'users',
     timestamps: true,
-    underscored: true,
   }
 );
-
-export default User;

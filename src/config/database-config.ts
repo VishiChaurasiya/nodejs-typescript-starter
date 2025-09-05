@@ -1,48 +1,65 @@
-// Database configuration for Sequelize
+import { Sequelize, Options } from 'sequelize';
 
-interface DatabaseConfig {
-  host: string;
-  port: number;
-  database: string;
-  username: string;
-  password: string | null;
-  // Sequelize-specific options
-  options?: Record<string, any>;
-}
+import { env } from './server-config.js';
 
-interface ConfigEnvironments {
-  development: DatabaseConfig;
-  test: DatabaseConfig;
-  production: DatabaseConfig;
-}
+type DatabaseConfig = Record<string, Options>;
 
-const config: ConfigEnvironments = {
+const config: DatabaseConfig = {
   development: {
-    host: process.env.DB_HOST || '127.0.0.1',
-    port: parseInt(process.env.DB_PORT || '3306', 10),
-    database: process.env.DB_NAME || 'nodejs_starter_dev',
-    username: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || null,
-    options: {
-      // Add any Sequelize-specific options here
+    username: env.DB_USER,
+    password: env.DB_PASSWORD,
+    database: env.DB_NAME,
+    host: env.DB_HOST,
+    port: env.DB_PORT,
+    dialect: 'mysql',
+    define: {
+      timestamps: true,
+      underscored: true,
+      freezeTableName: true,
+    },
+    logging: console.log,
+    pool: {
+      max: 5,
+      min: 0,
+      acquire: 30000,
+      idle: 10000,
     },
   },
   test: {
-    host: process.env.DB_HOST || '127.0.0.1',
-    port: parseInt(process.env.DB_PORT || '3306', 10),
-    database: process.env.DB_NAME || 'nodejs_starter_test',
-    username: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || null,
-    options: {},
+    username: env.DB_USER,
+    password: env.DB_PASSWORD,
+    database: `${env.DB_NAME}_test`,
+    host: env.DB_HOST,
+    port: env.DB_PORT,
+    dialect: 'mysql',
+    define: {
+      timestamps: true,
+      underscored: true,
+      freezeTableName: true,
+    },
+    logging: false,
   },
   production: {
-    host: process.env.DB_HOST || '127.0.0.1',
-    port: parseInt(process.env.DB_PORT || '3306', 10),
-    database: process.env.DB_NAME || 'nodejs_starter_prod',
-    username: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || null,
-    options: {},
+    username: env.DB_USER,
+    password: env.DB_PASSWORD,
+    database: env.DB_NAME,
+    host: env.DB_HOST,
+    port: env.DB_PORT,
+    dialect: 'mysql',
+    define: {
+      timestamps: true,
+      underscored: true,
+      freezeTableName: true,
+    },
+    logging: false,
+    pool: {
+      max: 5,
+      min: 0,
+      acquire: 30000,
+      idle: 10000,
+    },
   },
 };
 
-export default config;
+export const dbConfig = config[env.NODE_ENV];
+export const sequelize = new Sequelize(dbConfig);

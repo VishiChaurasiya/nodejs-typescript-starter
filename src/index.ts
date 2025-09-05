@@ -1,7 +1,7 @@
 import express, { Application } from 'express';
 import morgan from 'morgan';
 
-import { ServerConfig, Logger } from '@config/index.js';
+import { env, Logger } from '@config/index.js';
 import {
   requestLogger,
   errorHandler,
@@ -32,9 +32,9 @@ const startServer = async (): Promise<void> => {
     await initializeDatabase();
 
     // Start server
-    app.listen(ServerConfig.PORT, () => {
-      Logger.info(`Server started at port ${ServerConfig.PORT}`);
-      console.info(`Server is running on port ${ServerConfig.PORT}`);
+    app.listen(env.PORT, () => {
+      Logger.info(`Server started at port ${env.PORT}`);
+      console.info(`Server is running on port ${env.PORT}`);
     });
   } catch (error) {
     Logger.error('Failed to start server:', error);

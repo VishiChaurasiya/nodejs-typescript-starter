@@ -31,6 +31,31 @@ npm run check        # Run all checks (typecheck + lint + format:check)
 npm test             # Currently not implemented - exits with error
 ```
 
+### Database Management (Production Approach)
+```bash
+npm run db:create       # Create database
+npm run db:drop         # Drop database (careful!)
+npm run db:migrate      # Run pending migrations
+npm run db:migrate:undo # Undo last migration
+npm run db:migrate:undo:all # Undo all migrations
+npm run db:migrate:status # Check migration status
+npm run db:seed         # Run all seeders
+npm run db:seed:undo    # Undo all seeders
+npm run db:setup        # Complete setup: create + migrate + seed
+```
+
+### Sequelize CLI Commands
+```bash
+# Generate new migration
+npx sequelize-cli migration:generate --name add-field-to-users
+
+# Generate new model with migration
+npx sequelize-cli model:generate --name Product --attributes name:string,price:decimal
+
+# Generate new seeder
+npx sequelize-cli seed:generate --name demo-products
+```
+
 ## Architecture Overview
 
 ### Clean Architecture Layers
@@ -81,7 +106,8 @@ DB_SYNC=false  # Set to true for auto-sync in development
 - MySQL database with connection pooling
 - Automatic snake_case conversion for table/column names
 - Winston logger integration for query logging
-- Database sync controlled by `DB_SYNC` environment variable
+- **Production**: Use migrations (`npm run db:migrate`)
+- **Development only**: Optional sync with `DB_SYNC=true` (not recommended)
 
 ## Error Handling
 
@@ -160,6 +186,10 @@ Base URL: `/api/v1`
    - RESTful route definitions
    - Add to `src/routes/v1/index.ts`
 
+6. **Add Model to Index** (`src/models/index.ts`):
+   - Import and add to models object
+   - Export from index for easy importing
+
 ### Naming Conventions
 - **Files**: kebab-case (user-model.ts, user-service.ts)
 - **Database**: snake_case (auto-converted by Sequelize)
@@ -178,4 +208,23 @@ Base URL: `/api/v1`
 - Always hash passwords before storing (bcryptjs)
 - Return users without password field
 - Use typed asyncHandler: `asyncHandler<YourRequestType>`
-- Database sync only in development (DB_SYNC=true)
+- **Never use DB_SYNC in production** - always use migrations
+- Run `npm run db:migrate:status` to check migration state
+- Model changes require new migrations, not just code updates
+- When creating new models, remember to add them to `src/models/index.ts`
+
+## TypeScript Configuration
+
+- Target: ES2020, Module: Node16
+- Strict mode enabled
+- Path aliases configured for clean imports
+- Source maps for debugging
+- Separate build output in `dist/`
+
+## Code Style Configuration
+
+- ESLint with TypeScript plugin for linting
+- Prettier for code formatting
+- Import ordering rules enforced
+- 80 character line width
+- Single quotes, semicolons enabled

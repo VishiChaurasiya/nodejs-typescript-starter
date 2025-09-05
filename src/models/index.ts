@@ -1,23 +1,36 @@
-import { Logger } from '@config/index.js';
-import sequelize, { testConnection } from '@config/sequelize-config.js';
-import User from '@models/user-model.js';
+import { ModelStatic, Model } from 'sequelize';
+
+import { sequelize } from '@config/database-config.js';
+
+import { User } from './user-model.js';
+
+// Define types for models with associations
+interface ModelWithAssociation extends ModelStatic<Model> {
+  associate?: (models: Record<string, ModelStatic<Model>>) => void;
+}
+
+// Initialize models
+const models: Record<string, ModelWithAssociation> = {
+  User: User as ModelWithAssociation,
+};
+
+// Run associations if any
+Object.values(models).forEach((model) => {
+  if (model.associate) {
+    model.associate(models);
+  }
+});
 
 // Initialize database connection
 export const initializeDatabase = async (): Promise<void> => {
   try {
-    // Test connection
-    await testConnection();
-
-    // Sync models with database
-    if (process.env.DB_SYNC === 'true') {
-      await sequelize.sync({ alter: true });
-      Logger.info('Database synchronized');
-    }
+    await sequelize.authenticate();
+    console.log('Database connection established successfully.');
   } catch (error) {
-    Logger.error('Failed to initialize database:', error);
+    console.error('Unable to connect to the database:', error);
     throw error;
   }
 };
 
-// Export models and sequelize instance
-export { sequelize, User };
+export { sequelize };
+export * from './user-model.js';

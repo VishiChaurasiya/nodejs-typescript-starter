@@ -125,28 +125,44 @@ This project is designed to work with Sequelize ORM for SQL databases:
 - SQLite
 - Microsoft SQL Server
 
-### Setup Steps:
-1. Install Sequelize and your database driver
-2. Configure database connection in `.env`
-3. Define Sequelize models in `src/models/`
-4. Create repositories using Sequelize models
-5. Use repositories in your services
+### Production Setup (Using Migrations):
+1. Configure database connection in `.env`
+2. Create the database: `npm run db:create`
+3. Run migrations: `npm run db:migrate`
+4. (Optional) Seed data: `npm run db:seed`
 
-### Example Implementation:
-```typescript
-// Example Sequelize repository
-export class UserRepository {
-  async create(data: Partial<User>): Promise<User> {
-    return await UserModel.create(data);
-  }
-
-  async findById(id: string | number): Promise<User | null> {
-    return await UserModel.findByPk(id);
-  }
-  
-  // ... other methods using Sequelize
-}
+### Quick Setup:
+```bash
+npm run db:setup  # Creates database, runs migrations, and seeds data
 ```
+
+### Migration Commands:
+```bash
+npm run db:migrate         # Run pending migrations
+npm run db:migrate:undo    # Undo last migration
+npm run db:migrate:status  # Check migration status
+npm run db:seed           # Run seeders
+npm run db:seed:undo      # Undo seeders
+```
+
+### Creating New Migrations:
+```bash
+# Generate a new migration
+npx sequelize-cli migration:generate --name add-phone-to-users
+
+# Generate model with migration
+npx sequelize-cli model:generate --name Product --attributes name:string,price:decimal,stock:integer
+
+# Generate a seeder
+npx sequelize-cli seed:generate --name demo-products
+```
+
+### Important Notes:
+- **Never use `sequelize.sync()` in production** - always use migrations
+- Model changes require new migrations
+- Test migrations locally before deploying
+- Keep migrations small and focused
+- Name migrations descriptively
 
 ## Query Filtering
 
